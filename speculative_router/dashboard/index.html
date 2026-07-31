@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>speculative-router</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Berkeley+Mono,JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav>
+    <div class="nav-left">
+      <a href="/" class="wordmark">speculative-router</a>
+      <span class="separator">/</span>
+      <span class="nav-section">telemetry</span>
+    </div>
+    <div class="nav-right">
+      <div class="status-indicator" id="server-status">
+        <span class="dot"></span>
+        Healthy
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Top row: key numbers -->
+    <section class="kpi-row">
+      <div class="kpi">
+        <span class="kpi-label">Requests</span>
+        <span class="kpi-value" id="stat-total-req">0</span>
+      </div>
+      <div class="kpi-divider"></div>
+      <div class="kpi">
+        <span class="kpi-label">Draft ratio</span>
+        <span class="kpi-value" id="stat-draft-pct">—</span>
+        <span class="kpi-sub" id="stat-draft-count">0 draft / 0 target</span>
+      </div>
+      <div class="kpi-divider"></div>
+      <div class="kpi">
+        <span class="kpi-label">Avg TTFT</span>
+        <span class="kpi-value" id="stat-ttft">—</span>
+      </div>
+      <div class="kpi-divider"></div>
+      <div class="kpi">
+        <span class="kpi-label">Throughput</span>
+        <span class="kpi-value" id="stat-tps">—</span>
+        <span class="kpi-sub">tok/s</span>
+      </div>
+      <div class="kpi-divider"></div>
+      <div class="kpi">
+        <span class="kpi-label">Est. savings</span>
+        <span class="kpi-value" id="stat-cost">$0.00</span>
+      </div>
+    </section>
+
+    <!-- Two-column body -->
+    <div class="columns">
+      <!-- Left: prompt tester + charts -->
+      <div class="col-primary">
+        <section class="card">
+          <div class="card-head">
+            <h2>Prompt tester</h2>
+          </div>
+          <div class="card-body">
+            <textarea id="prompt-input" rows="3" spellcheck="false"
+              placeholder="Type a prompt to test the complexity classifier…"></textarea>
+            <div class="btn-group">
+              <button id="analyze-btn" class="btn">Analyze</button>
+              <button id="send-api-btn" class="btn btn-fill">Send request</button>
+            </div>
+
+            <div id="analysis-result" class="result-panel hidden">
+              <div class="result-top">
+                <div class="score-block">
+                  <span class="score-num" id="res-score">0.00</span>
+                  <span class="score-label">complexity</span>
+                </div>
+                <div class="result-meter">
+                  <div class="meter-track">
+                    <div class="meter-fill" id="score-progress"></div>
+                  </div>
+                  <div class="meter-labels">
+                    <span>0</span><span>0.55 threshold</span><span>1.0</span>
+                  </div>
+                </div>
+                <span class="route-tag" id="res-route-badge">draft</span>
+              </div>
+              <div class="intent-row" id="res-intents"></div>
+              <div id="response-preview-box" class="response-box hidden">
+                <div class="response-label">Response</div>
+                <pre id="response-content"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Distribution</h2>
+          </div>
+          <div class="card-body chart-grid">
+            <div class="chart-wrap">
+              <canvas id="routingChart"></canvas>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="latencyChart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: request log -->
+      <div class="col-secondary">
+        <section class="card card-full">
+          <div class="card-head">
+            <h2>Request log</h2>
+            <button id="refresh-btn" class="btn btn-sm">Refresh</button>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Route</th>
+                  <th>Score</th>
+                  <th>Intents</th>
+                  <th class="num">TTFT</th>
+                  <th class="num">TPS</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody">
+                <tr>
+                  <td colspan="6" class="empty-state">No requests yet</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>

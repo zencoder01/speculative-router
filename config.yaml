@@ -1,0 +1,42 @@
+# Speculative-Router Configuration
+
+proxy:
+  host: "0.0.0.0"
+  port: 8080
+  dashboard_enabled: true
+  mock_simulation_fallback: true  # Simulates LLM responses if Ollama/vLLM backends are not live
+
+routing:
+  strategy: "adaptive"  # Options: adaptive, direct_draft, direct_target, speculative_benchmark
+  complexity_threshold: 0.55  # Scores >= threshold route to Target Model
+  max_draft_tokens: 128
+  fallback_on_error: true
+
+backends:
+  draft:
+    name: "qwen2.5-1.5b-draft"
+    url: "http://localhost:11434/v1"  # e.g., local Ollama or vLLM instance
+    model: "qwen2.5:1.5b"
+    timeout_seconds: 15.0
+    tps_capacity: 85.0
+    cost_per_1k_tokens: 0.0001
+  
+  target:
+    name: "llama3.3-70b-target"
+    url: "http://localhost:11434/v1"
+    model: "llama3.3:70b"
+    timeout_seconds: 60.0
+    tps_capacity: 22.0
+    cost_per_1k_tokens: 0.0020
+
+heuristics:
+  code_keywords: ["def ", "class ", "import ", "function", "return ", "SELECT ", "SQL", "async ", "docker", "struct"]
+  math_keywords: ["solve", "integral", "derivative", "equation", "proof", "matrix", "probability", "calculate", "theorem"]
+  reasoning_keywords: ["explain step by step", "compare and contrast", "architectural pattern", "trade-offs", "pros and cons", "system design"]
+  length_weight: 0.35
+  intent_weight: 0.45
+  entropy_weight: 0.20
+
+logging:
+  level: "INFO"
+  log_requests: true
